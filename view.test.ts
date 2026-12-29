@@ -48,7 +48,7 @@ test("each prompt is a row in the order of the terminal, and only the one at wor
     step("b", "Fix all of it", { state: "working", time: 11_000, cost: undefined }),
   ];
   const told = (choices?: Partial<Choices>) => shown(steps, choices).rows.map(({ title, detail, amount }) => [title, detail, (amount as { text: string } | undefined)?.text]);
-  expect(shown(steps).headings[0]).toEqual(["Claude Code", "2 prompts · $0.50"]);
+  expect(shown(steps).search.found).toBe("2 prompts · $0.50");
   expect(told()).toEqual([
     ["Make the checkout shorter", undefined, "$0.50"],
     ["Fix all of it", "working · 11 s", "–"],
@@ -109,14 +109,14 @@ test("in a session not seen before, only a prompt at work is open", () => {
 test("one day is open: the last one, until the user opens another", () => {
   const steps = [step("a", "a", { began: TEN - 24 * 60 * MINUTE }), step("b", "b")];
   const { headings, rows, fold, chosen, follows } = shown(steps);
-  expect(headings).toEqual([["Claude Code", "2 prompts · $1.00"], ["Yesterday", "1 prompt  · $0.50", false], ["Today", "1 prompt  · $0.50", true]]);
+  expect(headings).toEqual([["Yesterday", "1 prompt  · $0.50", false], ["Today", "1 prompt  · $0.50", true]]);
   expect([rows.length, follows]).toEqual([1, ["s "]]);
   fold("Yesterday");
   const now = shown(steps, chosen.get("s"));
-  expect(now.headings.slice(1).map((heading) => heading[2])).toEqual([true, false]);
+  expect(now.headings.map((heading) => heading[2])).toEqual([true, false]);
   expect([now.rows.map(({ title }) => title), now.follows]).toEqual([["a"], [undefined]]);
   now.fold("Yesterday");
-  expect(shown(steps, now.chosen.get("s")).headings.slice(1).map((heading) => heading[2])).toEqual([false, false]);
+  expect(shown(steps, now.chosen.get("s")).headings.map((heading) => heading[2])).toEqual([false, false]);
   // A new day is open again.
   const later = [...steps, step("c", "c", { began: TEN + 24 * 60 * MINUTE })];
   expect(shown(later, now.chosen.get("s")).rows.map(({ title }) => title)).toEqual(["c"]);
@@ -139,8 +139,8 @@ test("a closed day tells that the agent is at a prompt in it", () => {
 
 test("what the days have and cost lines up, also with the total", () => {
   const day = (ago: number, costs: (number | undefined)[]) => costs.map((cost, at) => step(`${ago} ${at}`, "a", { began: TEN - ago * 24 * 60 * MINUTE + at, cost }));
-  const { headings } = shown([...day(3, Array(12).fill(12.5)), ...day(2, [2.73]), ...day(1, [undefined, undefined]), ...day(0, [1234])]);
-  expect(headings.map((heading) => heading[1])).toEqual([
+  const { headings, search } = shown([...day(3, Array(12).fill(12.5)), ...day(2, [2.73]), ...day(1, [undefined, undefined]), ...day(0, [1234])]);
+  expect([search.found, ...headings.map((heading) => heading[1])]).toEqual([
     "16 prompts · $1,386.73",
     "12 prompts ·   $150.00",
     " 1 prompt  ·     $2.73",
@@ -152,13 +152,13 @@ test("what the days have and cost lines up, also with the total", () => {
 test("a search shows what it finds on any day", () => {
   const steps = [step("a", "Fix the login", { began: TEN - 24 * 60 * MINUTE }), step("b", "Go on")];
   const { headings, rows } = shown(steps, { search: "login" });
-  expect([headings[1], rows.length]).toEqual([["Yesterday", "1 prompt  · $0.50", true], 1]);
+  expect([headings[0], rows.length]).toEqual([["Yesterday", "1 prompt  · $0.50", true], 1]);
 });
 
-test("a search says how many it found, and the total stays that of the session", () => {
+test("the search field says how many it found, and else how much there is", () => {
   const steps = [step("a", "Fix the login"), step("b", "Go on")];
-  const { rows, search, headings } = shown(steps, { search: "login" });
-  expect([rows.length, search.found, headings[0]![1]]).toEqual([1, "1 of 2", "2 prompts · $1.00"]);
+  const { rows, search } = shown(steps, { search: "login" });
+  expect([rows.length, search.found, shown(steps).search.found]).toEqual([1, "1 of 2", "2 prompts · $1.00"]);
   expect(shown(steps, { search: "tests" }).texts).toContain("No prompt says that");
 });
 

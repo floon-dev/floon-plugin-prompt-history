@@ -1,16 +1,8 @@
 // Times, amounts and prompts as one reads them.
 
-import type { AgentKind } from "floon";
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DAY = 24 * 60 * 60 * 1000;
-
-export const AGENTS: Record<AgentKind, string> = {
-  claude_code: "Claude Code",
-  codex: "Codex",
-  open_code: "OpenCode",
-  antigravity: "Antigravity",
-};
 
 /** `40 s`, `12 min`, `6 h 40`. */
 export function lasting(time: number): string {
@@ -34,13 +26,13 @@ export function clock(at: number): string {
   return [time.getHours(), time.getMinutes()].map((part) => String(part).padStart(2, "0")).join(":");
 }
 
-/** `Today`, `Yesterday`, `Dec 14`, with the year where it is not this one. */
+/** `Today`, `Yesterday`, `Mon 14 Dec`, with the year where it is not this one. */
 export function dayOf(at: number, now = Date.now()): string {
   const day = new Date(at);
   if (day.toDateString() === new Date(now).toDateString()) return "Today";
   if (day.toDateString() === new Date(now - DAY).toDateString()) return "Yesterday";
   const year = day.getFullYear() === new Date(now).getFullYear() ? "" : ` ${day.getFullYear()}`;
-  return `${MONTHS[day.getMonth()]} ${day.getDate()}${year}`;
+  return `${WEEKDAYS[day.getDay()]} ${day.getDate()} ${MONTHS[day.getMonth()]}${year}`;
 }
 
 export function count(number: number, one: string, many = `${one}s`): string {

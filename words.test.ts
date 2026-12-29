@@ -13,7 +13,7 @@ test("costs are exact, and other amounts as much as it matters", () => {
 test("days have a name while they are close", () => {
   const now = new Date(2026, 5, 2, 12).getTime();
   const at = (...date: [number, number, number]) => dayOf(new Date(...date).getTime(), now);
-  expect([at(2026, 5, 2), at(2026, 5, 1), at(2026, 4, 9), at(2025, 11, 31)]).toEqual(["Today", "Yesterday", "May 9", "Dec 31 2025"]);
+  expect([at(2026, 5, 2), at(2026, 5, 1), at(2026, 4, 9), at(2025, 11, 31)]).toEqual(["Today", "Yesterday", "Sat 9 May", "Wed 31 Dec 2025"]);
 });
 
 test("a prompt goes in one line", () => {

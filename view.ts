@@ -6,7 +6,7 @@ import { details } from "./details";
 import { goTo } from "./go";
 import { type Step, says, sittingsOf, totalOf } from "./steps";
 import type { Watched } from "./watched";
-import { AGENTS, clock, count, dayOf, dollars, inLine, lasting } from "./words";
+import { clock, count, dayOf, dollars, inLine, lasting } from "./words";
 
 /** Less time is not told: some agents do not record how long an answer took. */
 const NOTABLE = 500;
@@ -33,8 +33,7 @@ export interface Choices {
 }
 
 export function outline({ watched, steps, costs, now }: Outline, chosen: Map<string, Choices>): Shown {
-  const heading = { type: "heading" as const, text: AGENTS[watched.agent] };
-  if (!steps.length) return [heading, "Your prompts are listed here once you send one."];
+  if (!steps.length) return { type: "text", text: "Your prompts are listed here once you send one.", tone: "quiet" };
   const session = watched.session ?? "";
   const at = choicesOf(chosen, session);
   openNew(steps, at);
@@ -46,13 +45,12 @@ export function outline({ watched, steps, costs, now }: Outline, chosen: Map<str
   const openDay = at.day?.last === lastDay ? at.day.open : lastDay;
   const [total, ...sums] = sumsOf([steps, ...days.map(([, steps]) => steps)]);
   return [
-    { ...heading, detail: total },
     {
       type: "filters",
       search: {
         text: at.search,
-        hint: "Search your prompts",
-        ...(search && { found: `${found.length} of ${steps.length}` }),
+        hint: "Search prompts",
+        found: search ? `${found.length} of ${steps.length}` : total,
         action: (text) => void (at.search = text),
       },
     },
