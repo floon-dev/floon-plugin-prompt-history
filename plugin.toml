@@ -1,0 +1,36 @@
+id = "outline"
+name = "Outline"
+description = "Your prompts in a list: jump to one in the terminal, and see what it took"
+version = "0.1.0"
+protocol = 3
+main = "main.ts"
+
+# It sees which terminal you look at, your prompts and what came of them,
+# and the commits agents made. It changes nothing.
+rights = ["workspace.read", "agents.read", "git.read"]
+# For the prices of the models: nothing is sent there.
+net = ["models.dev"]
+
+author = "floon"
+license = "MIT"
+repository = "https://github.com/floon-dev/floon-plugin-outline"
+categories = ["agents", "productivity"]
+icon = "icon.svg"
+images = ["images/window.png", "images/step.png", "images/search.png"]
+
+[[views]]
+id = "outline"
+title = "Outline"
+place = "panel"
+
+[[commands]]
+id = "prompts"
+title = "What each prompt of this session took"
+menus = ["terminal"]
+
+[[settings]]
+id = "costs"
+title = "Cost beside each prompt"
+description = "Off: only once you open one"
+kind = "switch"
+default = true
