@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { dayOf, dollars, inLine, lasting, short } from "./words";
 
 test("times read as one says them", () => {
-  expect([400, 59_400, 60_000, 3_599_000, 3_660_000, 7_200_000].map(lasting)).toEqual(["0 s", "59 s", "1 min", "1 h", "1 h 01", "2 h"]);
+  expect([400, 59_400, 60_000, 3_599_000, 3_660_000, 7_200_000].map(lasting)).toEqual(["0s", "59s", "1m", "1h 00m", "1h 01m", "2h 00m"]);
 });
 
 test("costs are exact, and other amounts as much as it matters", () => {

@@ -51,9 +51,9 @@ test("each prompt is a row in the order of the terminal, and only the one at wor
   expect(shown(steps).search.found).toBe("2 prompts · $0.50");
   expect(told()).toEqual([
     ["Make the checkout shorter", undefined, "$0.50"],
-    ["Fix all of it", "working · 11 s", "–"],
+    ["Fix all of it", "working · 11s", "–"],
   ]);
-  expect(told({ open: "a" })[0]).toEqual(["Make the checkout shorter", "10:00 · 1 min · 2 files ✓", "$0.50"]);
+  expect(told({ open: "a" })[0]).toEqual(["Make the checkout shorter", "10:00 · 1m · 2 files ✓", "$0.50"]);
 });
 
 test("the cost stands beside each prompt or beside none, and all look the same", () => {
@@ -207,7 +207,7 @@ test("work without words of the user's only opens: there is nothing to go to or 
 
 test("the command tells each step in a line", () => {
   const { message, copy } = told([step("a", "x".repeat(200)), step("b", "Fix\nit", { files: ["/a"] })]);
-  expect(message).toBe("2 prompts: 2 min, $1.00");
-  expect(copy.split("\n").slice(2)).toEqual([`- 10:00 ${"x".repeat(99)}… (1 min, $0.50)`, "- 10:00 Fix it (1 min, $0.50, 1 file)"]);
+  expect(message).toBe("2 prompts: 2m, $1.00");
+  expect(copy.split("\n").slice(2)).toEqual([`- 10:00 ${"x".repeat(99)}… (1m, $0.50)`, "- 10:00 Fix it (1m, $0.50, 1 file)"]);
   expect(() => told([])).toThrow("Nothing was asked");
 });
