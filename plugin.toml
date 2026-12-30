@@ -1,7 +1,7 @@
 id = "prompt-history"
 name = "Prompt History"
 description = "Your prompts in a list: jump to one in the terminal, and see what it took"
-version = "0.1.0"
+version = "0.1.1"
 protocol = 3
 main = "main.ts"
 
