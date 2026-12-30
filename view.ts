@@ -11,7 +11,7 @@ import { clock, count, dayOf, dollars, inLine, lasting } from "./words";
 /** Less time is not told: some agents do not record how long an answer took. */
 const NOTABLE = 500;
 
-export interface Outline {
+export interface PromptList {
   watched: Watched;
   steps: Step[];
   /** Whether each prompt tells its cost. */
@@ -32,7 +32,7 @@ export interface Choices {
   newest?: number;
 }
 
-export function outline({ watched, steps, costs, now }: Outline, chosen: Map<string, Choices>): Shown {
+export function promptList({ watched, steps, costs, now }: PromptList, chosen: Map<string, Choices>): Shown {
   if (!steps.length) return { type: "text", text: "Your prompts are listed here once you send one.", tone: "quiet" };
   const session = watched.session ?? "";
   const at = choicesOf(chosen, session);

@@ -1,4 +1,4 @@
-// Outline: the prompts of the session you look at, and what came of each.
+// Prompt History: the prompts of the session you look at, and what came of each.
 // The parts:
 //
 //   watched.ts          which agent the user looks at
@@ -15,11 +15,11 @@ import { floon } from "floon";
 import { told } from "./commands";
 import { Prices } from "./prices";
 import { stepsOf } from "./steps";
-import { type Choices, outline } from "./view";
+import { type Choices, promptList } from "./view";
 import { type Watched, Watcher } from "./watched";
 import { SOON, Works } from "./works";
 
-const VIEW = "outline";
+const VIEW = "prompts";
 /** How often it looks whether there is news, while somebody sees it. */
 const OFTEN = 1000;
 const HOUR = 60 * 60 * 1000;
@@ -38,10 +38,10 @@ floon.view(VIEW, async ({ project, keep }) => {
   if (!watched) return "No agent runs in this project. Start one, and your prompts to it are listed here.";
   const { costs } = await floon.settings<{ costs: boolean }>();
   const chosen = keep(() => new Map<string, Choices>());
-  return outline({ watched, steps: await stepsIn(watched), costs }, chosen);
+  return promptList({ watched, steps: await stepsIn(watched), costs }, chosen);
 });
 
-floon.command("prompts", async ({ pane, project }) => {
+floon.command("list", async ({ pane, project }) => {
   await loaded;
   const watched = pane ? await watcher.at(pane) : project && (await watcher.in(project));
   if (!watched) throw new Error("No agent runs here. Try it in a project where one does");

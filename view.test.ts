@@ -3,7 +3,7 @@ import type { Row } from "floon";
 import { told } from "./commands";
 import { details } from "./details";
 import type { Step } from "./steps";
-import { type Choices, outline } from "./view";
+import { type Choices, promptList } from "./view";
 import type { Watched } from "./watched";
 
 const TEN = new Date(2026, 5, 2, 10).getTime();
@@ -28,7 +28,7 @@ const step = (key: string, prompt: string, more: Partial<Step> = {}): Step => ({
 /** The rows and texts of the panel, the lists one after the other. */
 function shown(steps: Step[], choices: Partial<Choices> = {}, more: { costs?: boolean; now?: number } = {}) {
   const chosen = new Map<string, Choices>([["s", { search: "", newest: 0, ...choices, ...(choices.newest === undefined && { newest: Number.MAX_SAFE_INTEGER }) }]]);
-  const parts = [outline({ watched, steps, costs: true, now: TEN, ...more }, chosen)].flat(9) as any[];
+  const parts = [promptList({ watched, steps, costs: true, now: TEN, ...more }, chosen)].flat(9) as any[];
   const headings = parts.filter((part) => part?.type === "heading");
   return {
     chosen,
@@ -100,7 +100,7 @@ test("a prompt just sent opens by itself, once, in place of what was open", () =
 
 test("in a session not seen before, only a prompt at work is open", () => {
   const first = (state: Step["state"]) => {
-    const parts = [outline({ watched, steps: [step("a", "a", { state })], costs: true, now: TEN }, new Map())].flat(9) as any[];
+    const parts = [promptList({ watched, steps: [step("a", "a", { state })], costs: true, now: TEN }, new Map())].flat(9) as any[];
     return parts.find(({ type }) => type === "list").rows[0].expanded;
   };
   expect([first("idle"), first("working")]).toEqual([false, true]);
@@ -128,7 +128,7 @@ test("a closed day tells that the agent is at a prompt in it", () => {
   const steps = (state: Step["state"]) => [step("a", "a", { began: TEN - 24 * 60 * MINUTE }), step("b", "b", { state })];
   const signs = (state: Step["state"], open?: string) => {
     const day = { last: new Date(TEN).toDateString(), open };
-    const parts = [outline({ watched, steps: steps(state), costs: true, now: TEN }, new Map([["s", { search: "", newest: TEN, day }]]))].flat(9) as any[];
+    const parts = [promptList({ watched, steps: steps(state), costs: true, now: TEN }, new Map([["s", { search: "", newest: TEN, day }]]))].flat(9) as any[];
     return parts.filter((part) => part?.type === "heading" && part.expanded !== undefined).map(({ status }) => status);
   };
   expect(signs("working")).toEqual([undefined, "busy"]);

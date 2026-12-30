@@ -1,8 +1,8 @@
-# Outline for floon
+# Prompt History for floon
 
-Long answers scroll your prompt far away. Outline lists the prompts of the
-session you look at beside the terminal: choose one, and the terminal goes to
-it, so you read the answer from its beginning.
+Long answers scroll your prompt far away. Prompt History lists the
+prompts of the session you look at beside the terminal: choose one, and the
+terminal goes to it, so you read the answer from its beginning.
 
 - **It follows you:** look at another agent, and its prompts are listed.
 - **In the order of the terminal,** the newest at the end. Each day is a line
@@ -25,13 +25,14 @@ It works with Claude Code, Codex, OpenCode and Antigravity.
 
 ## Add it
 
-In floon, open **Plugins › Discover** and choose Outline. Or in a terminal:
+In floon, open **Plugins › Discover** and choose Prompt History. Or in a
+terminal:
 
 ```sh
-floon plugin add outline
+floon plugin add prompt-history
 ```
 
-Then open the **▾** beside the tabs of a sidebar and choose **Outline**. It
+Then open the **▾** beside the tabs of a sidebar and choose **Prompts**. It
 stays there. Drag its tab to have it in the other sidebar.
 
 ## From the command line
@@ -39,7 +40,7 @@ stays there. Drag its tab to have it in the other sidebar.
 For you and your agents:
 
 ```sh
-floon plugin run outline prompts    # each prompt of the session, with what it took
+floon plugin run prompt-history list    # each prompt of the session, with what it took
 ```
 
 It is in the menu of the agent's tab too, under **Plugins…**, and copies the text.
