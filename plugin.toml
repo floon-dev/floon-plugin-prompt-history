@@ -8,8 +8,6 @@ main = "main.ts"
 # It sees which terminal you look at, your prompts and what came of them,
 # and the commits agents made. It changes nothing.
 rights = ["workspace.read", "agents.read", "git.read"]
-# For the prices of the models: nothing is sent there.
-net = ["models.dev"]
 
 author = "floon"
 license = "MIT"

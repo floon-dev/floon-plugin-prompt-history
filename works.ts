@@ -8,6 +8,8 @@ import type { Watched } from "./watched";
 const AGAIN = 1500;
 /** Sooner right after it began or ended, as it writes that down a moment later. */
 export const SOON = 400;
+/** One with tokens floon has no price for yet: it fetches the prices when it first needs them. */
+const UNPRICED = 60_000;
 /** Sessions kept, those looked at last. */
 const KEPT = 10;
 
@@ -54,11 +56,12 @@ export class Works {
   }
 }
 
-function isOld({ state, since, updated, read }: Kept, now: Watched): boolean {
+function isOld({ work, state, since, updated, read }: Kept, now: Watched): boolean {
   if (state !== now.state) return true;
   const ago = Date.now() - read;
   if (read - since < 2 * SOON && ago >= SOON) return true;
   if (now.state !== "idle") return ago > AGAIN;
+  if (ago > UNPRICED && work.stretches.some(({ tokens }) => tokens.some(({ cost }) => cost == null))) return true;
   // Its last words are written as it ends its turn, which floon may see first.
   return updated !== now.updated || (read < now.updated * 1000 + 2 * AGAIN && ago > AGAIN);
 }

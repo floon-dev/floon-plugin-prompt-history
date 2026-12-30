@@ -32,6 +32,8 @@ terminal:
 floon plugin add prompt-history
 ```
 
+It needs floon 0.6.3 or newer.
+
 Then open the **▾** beside the tabs of a sidebar and choose **Prompts**. It
 stays there. Drag its tab to have it in the other sidebar.
 
@@ -47,8 +49,8 @@ It is in the menu of the agent's tab too, under **Plugins…**, and copies the t
 
 ## Good to know
 
-- **Costs are at the prices of the API,** from [models.dev](https://models.dev),
-  not what a subscription costs you. A short question late in a long session
+- **Costs are at the prices of the API,** as floon works them out from the list
+  of [models.dev](https://models.dev), not what a subscription costs you. A short question late in a long session
   can cost more than a large change at its start: with every step, the agent
   reads all of the conversation again. That is what **reread** counts, apart from
   what was **new**.
@@ -70,7 +72,6 @@ It is in the menu of the agent's tab too, under **Plugins…**, and copies the t
 | see your projects and terminals | which agent you look at |
 | read what agents did | your prompts, times, tokens and files |
 | read git | the commits agents made |
-| reach models.dev | the prices; nothing is sent there |
 
 It changes nothing, and sends nothing anywhere.
 

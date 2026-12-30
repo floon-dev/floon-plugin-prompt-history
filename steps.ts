@@ -1,6 +1,6 @@
 // A session as steps: a prompt, and all that came of it until the next one.
 
-import type { AgentKind, AgentState, SessionWork, WorkCommit, WorkStretch, WorkTokens } from "floon";
+import type { AgentState, SessionWork, WorkCommit, WorkStretch, WorkTokens } from "floon";
 
 export interface Step {
   /** Names it, also once there are more. */
@@ -29,14 +29,12 @@ export interface Step {
 }
 
 export interface Known {
-  agent: AgentKind;
   state: AgentState;
-  priceOf: (agent: AgentKind, tokens: WorkTokens) => number | undefined;
   now?: number;
 }
 
 /** The steps of a session, in order. */
-export function stepsOf({ stretches: done, begun, commits, shown_since }: SessionWork, { agent, state, priceOf, now = Date.now() }: Known): Step[] {
+export function stepsOf({ stretches: done, begun, commits, shown_since }: SessionWork, { state, now = Date.now() }: Known): Step[] {
   const steps: Step[] = [];
   // It thinks about its prompt; an idle one has only been told a command, such as `/model`.
   const thinks = begun && state !== "idle" ? [{ began: begun.at, ended: begun.at, prompt: begun.prompt, tokens: [] }] : [];
@@ -65,20 +63,19 @@ export function stepsOf({ stretches: done, begun, commits, shown_since }: Sessio
   for (const step of steps.toReversed()) {
     step.later = said.get(step.prompt) ?? 0;
     said.set(step.prompt, step.later + 1);
-    step.cost = costOf(step.tokens, (tokens) => priceOf(agent, tokens));
+    step.cost = costOf(step.tokens);
   }
   return steps;
 }
 
-/** What `tokens` cost together; nothing where that of some is not known. */
-function costOf(tokens: WorkTokens[], priceOf: (tokens: WorkTokens) => number | undefined): number | undefined {
-  let sum = 0;
-  for (const some of tokens) {
-    const cost = priceOf(some);
-    if (cost === undefined) return undefined;
-    sum += cost;
+/** What `tokens` cost together, as floon says; nothing where that of some is not known. */
+function costOf(tokens: WorkTokens[]): number | undefined {
+  let millionths = 0;
+  for (const { cost } of tokens) {
+    if (cost == null) return undefined;
+    millionths += cost;
   }
-  return sum;
+  return millionths / 1e6;
 }
 
 export interface Total {

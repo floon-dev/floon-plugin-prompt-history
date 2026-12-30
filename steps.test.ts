@@ -12,6 +12,7 @@ const tokens = (model: string, input: number): WorkTokens => ({
   cache_write: 0,
   cache_write_hour: 0,
   output: 0,
+  ...(model === "known" && { cost: input * 1e6 }),
 });
 const stretch = (from: number, to: number, more: Partial<WorkStretch> = {}): WorkStretch => ({
   began: from * MINUTE,
@@ -23,7 +24,7 @@ const commit = (at: number, by_agent = true): WorkCommit => ({ id: `c${at}`, at:
 const of = (work: Partial<SessionWork>, state: "idle" | "working" | "needs_input" = "idle", now = 0): Step[] =>
   stepsOf(
     { stretches: [], commits: [], ...work },
-    { agent: "codex", state, now: now * MINUTE, priceOf: (_, { model, input }) => (model === "known" ? input : undefined) },
+    { state, now: now * MINUTE },
   );
 
 test("a step is a prompt and all that came of it", () => {
