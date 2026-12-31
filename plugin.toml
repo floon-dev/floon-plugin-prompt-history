@@ -1,7 +1,7 @@
 id = "prompt-history"
 name = "Prompt History"
 description = "Your prompts in a list: jump to one in the terminal, and see what it took"
-version = "0.1.1"
+version = "0.1.2"
 protocol = 3
 main = "main.ts"
 
@@ -14,7 +14,7 @@ license = "MIT"
 repository = "https://github.com/floon-dev/floon-plugin-prompt-history"
 categories = ["agents", "productivity"]
 icon = "icon.svg"
-images = ["images/window.png", "images/step.png", "images/search.png"]
+images = ["images/window.png", "images/panel.png", "images/step.png", "images/search.png"]
 
 [[views]]
 id = "prompts"
